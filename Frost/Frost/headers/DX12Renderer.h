@@ -44,6 +44,8 @@ namespace Frost
 		void CreatePSO();
 
 		void BuildShapeGeometry();
+		void BuildRenderItems();
+		void BuildDescriptorHeaps();
 
 	protected:
 
@@ -128,10 +130,15 @@ namespace Frost
 		std::vector<RenderItem*> mTransparentRItems;
 
 		PassConstants mMainPassCB;
+		UINT mPassCbvOffset = 0;
 		XMFLOAT3 mEyePos = { 0.0f, 0.0f, 0.0f };
 
 		std::unordered_map<std::string, std::unique_ptr<MeshGeometry>> mGeometries;
+		std::unordered_map<std::string, std::unique_ptr<ID3DBlob>> mShaders;
+		std::unordered_map<std::string, std::unique_ptr<ID3D12PipelineState>> mPSOs;
 
+		std::unique_ptr<DX12UploadBuffer<PassConstants>> PassCB = nullptr;
+		std::unique_ptr<DX12UploadBuffer<ObjectConstants>> ObjectCB = nullptr;
 	};
 
 	
