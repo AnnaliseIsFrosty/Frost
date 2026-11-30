@@ -1,6 +1,8 @@
 #pragma once
 #include "FrostIncludes.h"
 
+using namespace DirectX;
+
 namespace Frost
 {
 
@@ -67,5 +69,13 @@ namespace Frost
 
 		MeshData CreateCylinder(float bottomRadius, float topRadius, float height, uint32 sliceCount, uint32 stackCount);
 
+		MeshData CreateSphere(float radius, uint32 sliceCount, uint32 stackCount);
+		MeshData CreateGeosphere(float radius, uint32 numSubdivisions);
+		
+	private:
+		void Subdivide(MeshData& meshData);
+		Vertex MidPoint(const Vertex& v0, const Vertex& v1);
+		void CreateCylinderTopCap(float bottomRadius, float topRadius, float height, uint32 sliceCount, uint32 stackCount, MeshData& meshData);
+		void CreateCylinderBottomCap(float bottomRadius, float topRadius, float height, uint32 sliceCount, uint32 stackCount, MeshData& meshData);
 	};
 }
