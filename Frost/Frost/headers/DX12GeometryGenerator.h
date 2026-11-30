@@ -21,17 +21,19 @@ namespace Frost
 				Position(p),
 				Normal(n),
 				Tangent(t),
-				TexC(uv) {}
+				TexC(uv) {
+			}
 
 			Vertex(
-				float px, py, pz,
-				nx, ny, nz,
-				tx, ty, tz,
-				u, v) :
+				float px, float py, float pz,
+				float nx, float ny, float nz,
+				float tx, float ty, float tz,
+				float u, float v) :
 				Position(px, py, pz),
 				Normal(nx, ny, nz),
 				Tangent(tx, ty, tz),
-				TexC(u, v) {}
+				TexC(u, v) {
+			}
 
 			DirectX::XMFLOAT3 Position;
 			DirectX::XMFLOAT3 Normal;
@@ -57,15 +59,13 @@ namespace Frost
 
 				return mIndices16;
 			}
+
+		private:
+			std::vector<uint16> mIndices16;
+
 		};
 
 		MeshData CreateCylinder(float bottomRadius, float topRadius, float height, uint32 sliceCount, uint32 stackCount);
 
-	private:
-		std::vector<uint16> mIndices16;
-
 	};
-
-
-
 }
