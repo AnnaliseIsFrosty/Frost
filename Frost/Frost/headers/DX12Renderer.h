@@ -46,6 +46,7 @@ namespace Frost
 		void BuildShapeGeometry();
 		void BuildRenderItems();
 		void BuildDescriptorHeaps();
+		void BuildConstantBufferViews();
 
 	protected:
 

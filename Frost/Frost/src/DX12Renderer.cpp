@@ -197,6 +197,7 @@ namespace Frost {
 		BuildShapeGeometry();
 		BuildRenderItems();
 		//BuildDescriptorHeaps();
+		//BuildConstantBufferViews();
 
 		CreatePSO();
 
@@ -1191,7 +1192,58 @@ namespace Frost {
 		std::cout << "--- RENDERER ---  : Built Descriptor heaps for scene" << std::endl;
 	}
 
+	void DX12Renderer::BuildConstantBufferViews()
+	{
+		UINT objCBByteSize = DX12UploadBuffer<ObjectConstants>::CalcConstantBufferByteSize(sizeof(ObjectConstants));
 
+		UINT objCount = (UINT)mOpaqueRItems.size();
+
+		// Need a CBV descriptor for each object for each frame resource.
+		for (int frameIndex = 0; frameIndex < gNumFrameResources; ++frameIndex)
+		{
+			auto objectCB = mFrameResources[frameIndex]->ObjectCB->Resource();
+			for (UINT i = 0; i < objCount; ++i)
+			{
+				D3D12_GPU_VIRTUAL_ADDRESS cbAddress = objectCB->GetGPUVirtualAddress();
+
+				// Offset to the ith object constant buffer in the buffer.
+				cbAddress += i * objCBByteSize;
+
+				// Offset to the object cbv in the descriptor heap.
+				int heapIndex = frameIndex * objCount + i;
+				auto handle = CD3DX12_CPU_DESCRIPTOR_HANDLE(mCbvHeap->GetCPUDescriptorHandleForHeapStart());
+				handle.Offset(heapIndex, mCbvSrvUavDescriptorSize);
+
+				D3D12_CONSTANT_BUFFER_VIEW_DESC cbvDesc;
+				cbvDesc.BufferLocation = cbAddress;
+				cbvDesc.SizeInBytes = objCBByteSize;
+
+				md3dDevice->CreateConstantBufferView(&cbvDesc, handle);
+			}
+		}
+
+		UINT passCBByteSize = DX12UploadBuffer<ObjectConstants>::CalcConstantBufferByteSize(sizeof(PassConstants));
+
+		// Last three descriptors are the pass CBVs for each frame resource.
+		for (int frameIndex = 0; frameIndex < gNumFrameResources; ++frameIndex)
+		{
+			auto passCB = mFrameResources[frameIndex]->PassCB->Resource();
+			D3D12_GPU_VIRTUAL_ADDRESS cbAddress = passCB->GetGPUVirtualAddress();
+
+			// Offset to the pass cbv in the descriptor heap.
+			int heapIndex = mPassCbvOffset + frameIndex;
+			auto handle = CD3DX12_CPU_DESCRIPTOR_HANDLE(mCbvHeap->GetCPUDescriptorHandleForHeapStart());
+			handle.Offset(heapIndex, mCbvSrvUavDescriptorSize);
+
+			D3D12_CONSTANT_BUFFER_VIEW_DESC cbvDesc;
+			cbvDesc.BufferLocation = cbAddress;
+			cbvDesc.SizeInBytes = passCBByteSize;
+
+			md3dDevice->CreateConstantBufferView(&cbvDesc, handle);
+		}
+	
+		std::cout << "--- RENDERER ---  : Built Constant Buffer views" << std::endl;
+	}
 
 
 }
