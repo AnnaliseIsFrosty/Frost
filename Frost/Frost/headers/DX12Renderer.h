@@ -5,6 +5,7 @@
 #include "DX12CBContents.h"
 #include "DX12FrameResource.h"
 #include "DX12RenderItem.h"
+#include "DX12GeometryGenerator.h"
 
 using namespace DirectX;
 
@@ -41,6 +42,8 @@ namespace Frost
 		Microsoft::WRL::ComPtr<ID3DBlob> CompileShader(const std::wstring& filename, const D3D_SHADER_MACRO* defines, const std::string& entrypoint, const std::string& target);
 		void DrawStaticCube();
 		void CreatePSO();
+
+		void BuildShapeGeometry();
 
 	protected:
 
@@ -126,6 +129,9 @@ namespace Frost
 
 		PassConstants mMainPassCB;
 		XMFLOAT3 mEyePos = { 0.0f, 0.0f, 0.0f };
+
+		std::unordered_map<std::string, std::unique_ptr<MeshGeometry>> mGeometries;
+
 	};
 
 	
