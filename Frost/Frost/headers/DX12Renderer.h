@@ -47,7 +47,8 @@ namespace Frost
 		void BuildRenderItems();
 		void BuildDescriptorHeaps();
 		void BuildConstantBufferViews();
-
+		void DrawRenderItems(ID3D12GraphicsCommandList* cmdList, const std::vector<RenderItem*>& ritems);
+		void BuildFrameResources();
 	protected:
 
 

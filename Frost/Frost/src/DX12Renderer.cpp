@@ -174,8 +174,8 @@ namespace Frost {
 		mCommandList->Reset(mDirectCmdListAlloc.Get(), nullptr);
 
 
-		CreateCbvDescriptorHeaps();
-		CreateConstantBuffers();
+		//CreateCbvDescriptorHeaps();
+		//CreateConstantBuffers();
 		CreateRootSignature();
 
 		mvsByteCode = CompileShader(L"../../../Frost/shaders/experiment_vs.hlsl", nullptr, "VS", "vs_5_0");
@@ -193,11 +193,12 @@ namespace Frost {
 			{"COLOR",	    0, DXGI_FORMAT_R32G32B32A32_FLOAT,        0, 52, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0}
 		};
 
-		DrawStaticCube();
+		//DrawStaticCube();
 		BuildShapeGeometry();
 		BuildRenderItems();
-		//BuildDescriptorHeaps();
-		//BuildConstantBufferViews();
+		BuildFrameResources();
+		BuildDescriptorHeaps();
+		BuildConstantBufferViews();
 
 		CreatePSO();
 
@@ -223,85 +224,85 @@ namespace Frost {
 
 
 
-		// Reuse the memory associated with command recording
-		// We can only reset when the associated command lists have finsihed execution on the GPU
-		mDirectCmdListAlloc->Reset();
+		//// Reuse the memory associated with command recording
+		//// We can only reset when the associated command lists have finsihed execution on the GPU
+		//mDirectCmdListAlloc->Reset();
 
-		// A command list can be reset after it has been added to the command queue via ExecuteCommandList
-		// Reusing the command list reuses memory
-		mCommandList->Reset(mDirectCmdListAlloc.Get(), mPSO.Get());
+		//// A command list can be reset after it has been added to the command queue via ExecuteCommandList
+		//// Reusing the command list reuses memory
+		//mCommandList->Reset(mDirectCmdListAlloc.Get(), mPSO.Get());
 
-		// Convert Spherical to Cartesian coordinates.
-		float x = mRadius * sinf(mPhi) * cosf(mTheta);
-		float z = mRadius * sinf(mPhi) * sinf(mTheta);
-		float y = mRadius * cosf(mPhi);
+		//// Convert Spherical to Cartesian coordinates.
+		//float x = mRadius * sinf(mPhi) * cosf(mTheta);
+		//float z = mRadius * sinf(mPhi) * sinf(mTheta);
+		//float y = mRadius * cosf(mPhi);
 
-		// Build the view matrix.
-		XMVECTOR pos = XMVectorSet(x, y, z, 1.0f);
-		XMVECTOR target = XMVectorZero();
-		XMVECTOR up = XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f);
+		//// Build the view matrix.
+		//XMVECTOR pos = XMVectorSet(x, y, z, 1.0f);
+		//XMVECTOR target = XMVectorZero();
+		//XMVECTOR up = XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f);
 
-		XMMATRIX view = XMMatrixLookAtLH(pos, target, up);
-		mView = view;
+		//XMMATRIX view = XMMatrixLookAtLH(pos, target, up);
+		//mView = view;
 
-		XMMATRIX world = mWorld;
-		XMMATRIX proj = mProj;
-		XMMATRIX worldViewProj = world * view * proj;
+		//XMMATRIX world = mWorld;
+		//XMMATRIX proj = mProj;
+		//XMMATRIX worldViewProj = world * view * proj;
 
-		// Update the constant buffer with the latest worldViewProj matrix.
-		ObjectConstants objConstants;
-		objConstants.World = XMMatrixIdentity();
-		
-		objConstants.WorldViewProj = XMMatrixTranspose(worldViewProj);
-		objConstants.gTime = XMFLOAT4(time, 0, 0, 0);
-		objConstants.pulseColor = XMFLOAT4(Colors::Aquamarine);
-		mObjectCB->CopyData(0, objConstants);
-		
-		mCommandList->RSSetViewports(1, &mScreenViewport);
-		mCommandList->RSSetScissorRects(1, &mScissorRect);
+		//// Update the constant buffer with the latest worldViewProj matrix.
+		//ObjectConstants objConstants;
+		//objConstants.World = XMMatrixIdentity();
+		//
+		//objConstants.WorldViewProj = XMMatrixTranspose(worldViewProj);
+		//objConstants.gTime = XMFLOAT4(time, 0, 0, 0);
+		//objConstants.pulseColor = XMFLOAT4(Colors::Aquamarine);
+		//mObjectCB->CopyData(0, objConstants);
+		//
+		//mCommandList->RSSetViewports(1, &mScreenViewport);
+		//mCommandList->RSSetScissorRects(1, &mScissorRect);
 
-		// Indicate a state transition on the resource usage
-		mCommandList->ResourceBarrier(1, &CD3DX12_RESOURCE_BARRIER::Transition(CurrentBackBuffer(), D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET));
+		//// Indicate a state transition on the resource usage
+		//mCommandList->ResourceBarrier(1, &CD3DX12_RESOURCE_BARRIER::Transition(CurrentBackBuffer(), D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET));
 
-		// Clear the back buffer and depth buffer
-		mCommandList->ClearRenderTargetView(CurrentBackBufferView(), Colors::LightSteelBlue, 0, nullptr);
-		mCommandList->ClearDepthStencilView(DepthStencilView(), D3D12_CLEAR_FLAG_DEPTH | D3D12_CLEAR_FLAG_STENCIL, 1.0f, 0, 0, nullptr);
+		//// Clear the back buffer and depth buffer
+		//mCommandList->ClearRenderTargetView(CurrentBackBufferView(), Colors::LightSteelBlue, 0, nullptr);
+		//mCommandList->ClearDepthStencilView(DepthStencilView(), D3D12_CLEAR_FLAG_DEPTH | D3D12_CLEAR_FLAG_STENCIL, 1.0f, 0, 0, nullptr);
 
-		// Specify the buffers we are going to render to
-		mCommandList->OMSetRenderTargets(1, &CurrentBackBufferView(), true, &DepthStencilView());
+		//// Specify the buffers we are going to render to
+		//mCommandList->OMSetRenderTargets(1, &CurrentBackBufferView(), true, &DepthStencilView());
 
-		ID3D12DescriptorHeap* descriptorHeaps[] = { mCbvHeap.Get() };
-		mCommandList->SetDescriptorHeaps(_countof(descriptorHeaps), descriptorHeaps);
+		//ID3D12DescriptorHeap* descriptorHeaps[] = { mCbvHeap.Get() };
+		//mCommandList->SetDescriptorHeaps(_countof(descriptorHeaps), descriptorHeaps);
 
-		mCommandList->SetGraphicsRootSignature(mRootSignature.Get());
+		//mCommandList->SetGraphicsRootSignature(mRootSignature.Get());
 
-		mCommandList->IASetVertexBuffers(0, 1, &mBoxGeo->VertexBufferView());
-		//std::cout << mBoxGeo->VertexBufferView().BufferLocation << std::endl;
-		mCommandList->IASetIndexBuffer(&mBoxGeo->IndexBufferView());
-		//std::cout << mBoxGeo->IndexBufferView().BufferLocation << std::endl;
-		mCommandList->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		//mCommandList->IASetVertexBuffers(0, 1, &mBoxGeo->VertexBufferView());
+		////std::cout << mBoxGeo->VertexBufferView().BufferLocation << std::endl;
+		//mCommandList->IASetIndexBuffer(&mBoxGeo->IndexBufferView());
+		////std::cout << mBoxGeo->IndexBufferView().BufferLocation << std::endl;
+		//mCommandList->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-		mCommandList->SetGraphicsRootDescriptorTable(0, mCbvHeap->GetGPUDescriptorHandleForHeapStart());
+		//mCommandList->SetGraphicsRootDescriptorTable(0, mCbvHeap->GetGPUDescriptorHandleForHeapStart());
 
-		mCommandList->DrawIndexedInstanced(mBoxGeo->DrawArgs["box"].IndexCount, 1, 0, 0, 0);
+		//mCommandList->DrawIndexedInstanced(mBoxGeo->DrawArgs["box"].IndexCount, 1, 0, 0, 0);
 
-		// Indicate a state transition on the resource usage
-		mCommandList->ResourceBarrier(1, &CD3DX12_RESOURCE_BARRIER::Transition(CurrentBackBuffer(), D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT));
+		//// Indicate a state transition on the resource usage
+		//mCommandList->ResourceBarrier(1, &CD3DX12_RESOURCE_BARRIER::Transition(CurrentBackBuffer(), D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT));
 
-		// Done recording commands
-		mCommandList->Close();
+		//// Done recording commands
+		//mCommandList->Close();
 
-		// Add the command list tot he queue for execution
-		ID3D12CommandList* cmdsLists[] = { mCommandList.Get() };
-		mCommandQueue->ExecuteCommandLists(_countof(cmdsLists), cmdsLists);
+		//// Add the command list tot he queue for execution
+		//ID3D12CommandList* cmdsLists[] = { mCommandList.Get() };
+		//mCommandQueue->ExecuteCommandLists(_countof(cmdsLists), cmdsLists);
 
-		// Swap the back and front buffers
-		mSwapChain->Present(0, 0);
-		mCurrBackBuffer = (mCurrBackBuffer + 1) % SwapChainBufferCount;
+		//// Swap the back and front buffers
+		//mSwapChain->Present(0, 0);
+		//mCurrBackBuffer = (mCurrBackBuffer + 1) % SwapChainBufferCount;
 
-		// Wait until frame commands are complete (inefficient, for simplicity)
-		FlushCommandQueue();
-		//mBoxGeo->DisposeUploaders();
+		//// Wait until frame commands are complete (inefficient, for simplicity)
+		//FlushCommandQueue();
+		////mBoxGeo->DisposeUploaders();
 
 	}
 
@@ -1245,6 +1246,40 @@ namespace Frost {
 		std::cout << "--- RENDERER ---  : Built Constant Buffer views" << std::endl;
 	}
 
+	void DX12Renderer::DrawRenderItems(ID3D12GraphicsCommandList* cmdList, const std::vector<RenderItem*>& ritems)
+	{
+		UINT objCBByteSize = DX12UploadBuffer<ObjectConstants>::CalcConstantBufferByteSize(sizeof(ObjectConstants));
+
+		auto objectCB = mCurrFrameResource->ObjectCB->Resource();
+
+		// For each render item...
+		for (size_t i = 0; i < ritems.size(); ++i)
+		{
+			auto ri = ritems[i];
+
+			cmdList->IASetVertexBuffers(0, 1, &ri->Geo->VertexBufferView());
+			cmdList->IASetIndexBuffer(&ri->Geo->IndexBufferView());
+			cmdList->IASetPrimitiveTopology(ri->PrimitiveType);
+
+			// Offset to the CBV in the descriptor heap for this object and for this frame resource.
+			UINT cbvIndex = mCurrFrameResourceIndex * (UINT)mOpaqueRItems.size() + ri->ObjCBIndex;
+			auto cbvHandle = CD3DX12_GPU_DESCRIPTOR_HANDLE(mCbvHeap->GetGPUDescriptorHandleForHeapStart());
+			cbvHandle.Offset(cbvIndex, mCbvSrvUavDescriptorSize);
+
+			cmdList->SetGraphicsRootDescriptorTable(0, cbvHandle);
+
+			cmdList->DrawIndexedInstanced(ri->IndexCount, 1, ri->StartIndexLocation, ri->BaseVertexLocation, 0);
+		}
+	}
+
+	void DX12Renderer::BuildFrameResources()
+	{
+		for (int i = 0; i < gNumFrameResources; ++i)
+		{
+			mFrameResources.push_back(std::make_unique<FrameResource>(md3dDevice.Get(),
+				1, (UINT)mAllRitems.size()));
+		}
+	}
 
 }
 
