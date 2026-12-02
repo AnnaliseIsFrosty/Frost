@@ -22,6 +22,7 @@ namespace Frost
 	public:
 		DX12Renderer(void* hwnd, Timer* timer);
 		void Init() override;
+		void UpdateCamera(double time);
 		void Update(double time);
 		void Render(double time) override;
 		void OnResize(float width, float height) override;
@@ -43,12 +44,14 @@ namespace Frost
 		void DrawStaticCube();
 		void CreatePSO();
 
+		void BuildShadersAndInputLayout();
 		void BuildShapeGeometry();
 		void BuildRenderItems();
 		void BuildDescriptorHeaps();
 		void BuildConstantBufferViews();
 		void DrawRenderItems(ID3D12GraphicsCommandList* cmdList, const std::vector<RenderItem*>& ritems);
 		void BuildFrameResources();
+		void BuildPSOs();
 	protected:
 
 
@@ -125,7 +128,7 @@ namespace Frost
 		int mCurrFrameResourceIndex = 0;
 
 		// List of all the render items.
-		std::vector<std::unique_ptr<RenderItem>> mAllRitems;
+		std::vector<std::unique_ptr<RenderItem>> mAllRItems;
 
 		// Render items divided by POS
 		std::vector<RenderItem*> mOpaqueRItems;
@@ -136,8 +139,8 @@ namespace Frost
 		XMFLOAT3 mEyePos = { 0.0f, 0.0f, 0.0f };
 
 		std::unordered_map<std::string, std::unique_ptr<MeshGeometry>> mGeometries;
-		std::unordered_map<std::string, std::unique_ptr<ID3DBlob>> mShaders;
-		std::unordered_map<std::string, std::unique_ptr<ID3D12PipelineState>> mPSOs;
+		std::unordered_map<std::string, Microsoft::WRL::ComPtr<ID3DBlob>> mShaders;
+		std::unordered_map<std::string, Microsoft::WRL::ComPtr<ID3D12PipelineState>> mPSOs;
 
 		std::unique_ptr<DX12UploadBuffer<PassConstants>> PassCB = nullptr;
 		std::unique_ptr<DX12UploadBuffer<ObjectConstants>> ObjectCB = nullptr;

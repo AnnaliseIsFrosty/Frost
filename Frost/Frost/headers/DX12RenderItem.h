@@ -83,11 +83,11 @@ namespace Frost
 	{
 	public:
 		RenderItem() = default;
-		RenderItem(int numFrameResources) : gNumFrameResources(numFrameResources) {};
+		RenderItem(int numFrameResources) : gNumFrameResources(numFrameResources), NumFramesDirty(numFrameResources) {};
 
 		int GetNumFramesDirty() { return NumFramesDirty; }
 		void DecrementNumFramesDirty() { NumFramesDirty--; }
-		XMMATRIX GetWorldMatrix() { return WorldMatrix; }
+		//XMMATRIX GetWorldMatrix() { return WorldMatrix; }
 		UINT GetObjCBIndex() { return ObjCBIndex; }
 
 		// World matrix of the shape, describes the object's local space relative to the world space, which defines position, orientation and scale of the object in the world
@@ -97,7 +97,7 @@ namespace Frost
 
 		// Dirty flag indicating the object data has changed and we need to update the constant buffer. Since we have an object cbuffer for each FrameResource we have to apply 
 		// the update to each FrameResource, so we set NumFramesDirty = gNumFrameResources
-		int NumFramesDirty = gNumFrameResources;
+		int NumFramesDirty;
 
 		// Index into GPU constant buffer corresponding to the ObjectCB for this render item
 		UINT ObjCBIndex = -1;
