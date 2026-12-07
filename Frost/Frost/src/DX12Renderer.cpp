@@ -115,13 +115,20 @@ namespace Frost {
 
 	void DX12Renderer::UpdateCamera(double time)
 	{
-		// Convert Spherical to Cartesian coordinates.
-		mEyePos.x = mRadius * sinf(mPhi) * cosf(mTheta);
-		mEyePos.z = mRadius * sinf(mPhi) * sinf(mTheta);
-		mEyePos.y = mRadius * cosf(mPhi);
+		//(mCam) ? mRadius = mCam->GetRadius() : mRadius = 5.f;
+		//// Convert Spherical to Cartesian coordinates.
+		//mEyePos.x = mRadius * sinf(mPhi) * cosf(mTheta);
+		//mEyePos.z = mRadius * sinf(mPhi) * sinf(mTheta);
+		//mEyePos.y = mRadius * cosf(mPhi);
+
+
+		//mEyePos.x = 0.f;
+		//mEyePos.y = 3.5;
+		//mEyePos.z = -3.5 * 2;
+		std::cout << "X : " << mEyePos.x << "; Y : " << mEyePos.y << "; Z : " << mEyePos.z << std::endl;
 
 		// Build the view matrix.
-		XMVECTOR pos = XMVectorSet(mEyePos.x, mEyePos.y, mEyePos.z, 1.0f);
+		XMVECTOR pos = XMVectorSet(mCam->GetPosX(), mCam->GetPosY(), mCam->GetPosZ(), 1.0f);
 		XMVECTOR target = XMVectorZero();
 		XMVECTOR up = XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f);
 
@@ -841,36 +848,36 @@ namespace Frost {
 		
 	}
 
-	void DX12Renderer::CreatePSO()
-	{
-		// ---- PSO ----
-
-		ZeroMemory(&psoDesc, sizeof(D3D12_GRAPHICS_PIPELINE_STATE_DESC));
-		psoDesc.InputLayout = { mInputLayout.data(), (UINT)mInputLayout.size() };
-		psoDesc.pRootSignature = mRootSignature.Get();
-		psoDesc.VS = { reinterpret_cast<BYTE*>(mvsByteCode->GetBufferPointer()), mvsByteCode->GetBufferSize() };
-		psoDesc.PS = { reinterpret_cast<BYTE*>(mpsByteCode->GetBufferPointer()), mpsByteCode->GetBufferSize() };
-		CD3DX12_RASTERIZER_DESC rasterizerDesc = CD3DX12_RASTERIZER_DESC(D3D12_DEFAULT);
-#ifdef WIREFRAME
-		rasterizerDesc.FillMode = D3D12_FILL_MODE_WIREFRAME;
-		rasterizerDesc.CullMode = D3D12_CULL_MODE_NONE;
-#endif
-		psoDesc.RasterizerState = rasterizerDesc;
-		psoDesc.BlendState = CD3DX12_BLEND_DESC(D3D12_DEFAULT);
-		psoDesc.DepthStencilState = CD3DX12_DEPTH_STENCIL_DESC(D3D12_DEFAULT);
-		psoDesc.SampleMask = UINT_MAX;
-		psoDesc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
-		psoDesc.NumRenderTargets = 1;
-		psoDesc.RTVFormats[0] = mBackBufferFormat;
-		psoDesc.SampleDesc.Count = m4xMsaaState ? 4 : 1;
-		psoDesc.SampleDesc.Quality = m4xMsaaState ? (m4xMsaaQuality - 1) : 0;
-		psoDesc.DSVFormat = mDepthStencilFormat;
-
-		md3dDevice->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&mPSO));
-
-		// std::cout << "--- RENDERER ---  : Finished Creating PSO" << std::endl;
-
-	}
+//	void DX12Renderer::CreatePSO()
+//	{
+//		// ---- PSO ----
+//
+//		ZeroMemory(&psoDesc, sizeof(D3D12_GRAPHICS_PIPELINE_STATE_DESC));
+//		psoDesc.InputLayout = { mInputLayout.data(), (UINT)mInputLayout.size() };
+//		psoDesc.pRootSignature = mRootSignature.Get();
+//		psoDesc.VS = { reinterpret_cast<BYTE*>(mvsByteCode->GetBufferPointer()), mvsByteCode->GetBufferSize() };
+//		psoDesc.PS = { reinterpret_cast<BYTE*>(mpsByteCode->GetBufferPointer()), mpsByteCode->GetBufferSize() };
+//		CD3DX12_RASTERIZER_DESC rasterizerDesc = CD3DX12_RASTERIZER_DESC(D3D12_DEFAULT);
+//#ifdef WIREFRAME
+//		rasterizerDesc.FillMode = D3D12_FILL_MODE_WIREFRAME;
+//		rasterizerDesc.CullMode = D3D12_CULL_MODE_NONE;
+//#endif
+//		psoDesc.RasterizerState = rasterizerDesc;
+//		psoDesc.BlendState = CD3DX12_BLEND_DESC(D3D12_DEFAULT);
+//		psoDesc.DepthStencilState = CD3DX12_DEPTH_STENCIL_DESC(D3D12_DEFAULT);
+//		psoDesc.SampleMask = UINT_MAX;
+//		psoDesc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
+//		psoDesc.NumRenderTargets = 1;
+//		psoDesc.RTVFormats[0] = mBackBufferFormat;
+//		psoDesc.SampleDesc.Count = m4xMsaaState ? 4 : 1;
+//		psoDesc.SampleDesc.Quality = m4xMsaaState ? (m4xMsaaQuality - 1) : 0;
+//		psoDesc.DSVFormat = mDepthStencilFormat;
+//
+//		md3dDevice->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&mPSO));
+//
+//		// std::cout << "--- RENDERER ---  : Finished Creating PSO" << std::endl;
+//
+//	}
 
 
 
@@ -957,18 +964,23 @@ namespace Frost {
 
 	void DX12Renderer::BuildShadersAndInputLayout()
 	{
-		/*mShaders["experimentVS"] = CompileShader(L"../../../Frost/shaders/experiment_vs.hlsl", nullptr, "VS", "vs_5_0");
-		mShaders["experimentPS"] = CompileShader(L"../../../Frost/shaders/experiment_ps.hlsl", nullptr, "PS", "ps_5_0");
+#ifndef _RENDERDOC
 		
+		mShaders["experimentVS"] = CompileShader(L"../../../Frost/shaders/experiment_vs.hlsl", nullptr, "VS", "vs_5_0");
+		mShaders["experimentPS"] = CompileShader(L"../../../Frost/shaders/experiment_ps.hlsl", nullptr, "PS", "ps_5_0");
+
 		mShaders["identityVS"] = CompileShader(L"../../../Frost/shaders/identity_vs.hlsl", nullptr, "VS", "vs_5_0");
-		mShaders["identityPS"] = CompileShader(L"../../../Frost/shaders/identity_ps.hlsl", nullptr, "PS", "ps_5_0");*/
-	
+		mShaders["identityPS"] = CompileShader(L"../../../Frost/shaders/identity_ps.hlsl", nullptr, "PS", "ps_5_0");
+
+#else
+
 		mShaders["experimentVS"] = CompileShader(L"Frost/shaders/experiment_vs.hlsl", nullptr, "VS", "vs_5_0");
 		mShaders["experimentPS"] = CompileShader(L"Frost/shaders/experiment_ps.hlsl", nullptr, "PS", "ps_5_0");
-		
+
 		mShaders["identityVS"] = CompileShader(L"Frost/shaders/identity_vs.hlsl", nullptr, "VS", "vs_5_0");
 		mShaders["identityPS"] = CompileShader(L"Frost/shaders/identity_ps.hlsl", nullptr, "PS", "ps_5_0");
-		
+
+#endif // _RENDERDOC
 		mInputLayout =
 		{
 			{"POSITION",    0, DXGI_FORMAT_R32G32B32_FLOAT,           0, 0,  D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0},
@@ -1324,7 +1336,14 @@ namespace Frost {
 			mShaders["experimentPS"]->GetBufferSize()
 		};
 		opaquePsoDesc.RasterizerState = CD3DX12_RASTERIZER_DESC(D3D12_DEFAULT);
+
+		opaquePsoDesc.RasterizerState.FillMode = D3D12_FILL_MODE_SOLID;
+		opaquePsoDesc.RasterizerState.CullMode = D3D12_CULL_MODE_BACK;
+
+#ifdef WIREFRAME
 		opaquePsoDesc.RasterizerState.FillMode = D3D12_FILL_MODE_WIREFRAME;
+		opaquePsoDesc.RasterizerState.CullMode = D3D12_CULL_MODE_NONE;
+#endif
 		opaquePsoDesc.BlendState = CD3DX12_BLEND_DESC(D3D12_DEFAULT);
 		opaquePsoDesc.DepthStencilState = CD3DX12_DEPTH_STENCIL_DESC(D3D12_DEFAULT);
 		opaquePsoDesc.SampleMask = UINT_MAX;

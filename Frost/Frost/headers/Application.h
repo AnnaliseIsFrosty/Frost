@@ -6,6 +6,7 @@
 #include "Input.h"
 #include "Renderer.h"
 #include "Timer.h"
+#include "Camera.h"
 
 namespace Frost {
 	class Application {
@@ -13,23 +14,24 @@ namespace Frost {
 		Application();
 		virtual ~Application();
 
-		void SetApp(Application* app) { m_App = app; };
+		void SetApp(Application* app) { mApp = app; };
 
-		virtual  void Run();
+		virtual void Run();
 
 		void OnEvent(Event& event);
 
 	protected:
-		Application* m_App;
-		Timer m_Timer;
-		std::unique_ptr<Window> m_Window;
-		std::unique_ptr<Renderer> m_Renderer;
+		Application* mApp;
+		std::unique_ptr<Timer> mTimer;
+		std::unique_ptr<Window> mWindow;
+		std::unique_ptr<Renderer> mRenderer;
+		std::unique_ptr<Input> mInputHandler;
 
 	private:
 		bool OnWindowClose(WindowCloseEvent& e);
 		bool OnWindowResize(WindowResizeEvent& e);
 
-		bool m_Running = true;
+		bool mRunning = true;
 	};
 
 	// To be defined in client

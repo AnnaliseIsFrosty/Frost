@@ -10,8 +10,9 @@
 using namespace DirectX;
 
 #define _DEBUG
+//#define _RENDERDOC
 
-//#define WIREFRAME
+#define WIREFRAME
 
 namespace Frost
 {

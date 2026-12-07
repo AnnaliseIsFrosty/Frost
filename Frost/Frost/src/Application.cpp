@@ -5,11 +5,15 @@
 namespace Frost {
 
 	Application::Application() {
-		m_Window = std::unique_ptr<Window>(Window::Create());
-		m_Window->SetEventCallback([this](Event& e) {OnEvent(e); });
+		mWindow = std::unique_ptr<Window>(Window::Create());
+		mWindow->SetEventCallback([this](Event& e) {OnEvent(e); });
 		
 		//HWND wind = (HWND)m_Window->GetWindow();
-		m_Renderer = std::unique_ptr<Renderer>(Renderer::Create(m_Window->GetWindow(), &m_Timer));
+		mRenderer = std::unique_ptr<Renderer>(Renderer::Create(mWindow->GetWindow(), mTimer.get()));
+
+		mInputHandler = std::make_unique<Input>(Input::Create());
+
+		mTimer = std::make_unique<Timer>();
 
 	}
 
@@ -18,19 +22,19 @@ namespace Frost {
 	}
 
 	void Application::Run() {
-		while (m_Running)
+		while (mRunning)
 		{
-			m_Timer.CalculateDeltaTime();
+			mTimer->CalculateDeltaTime();
 			//if (Input::IsKeyPressed(FrostKeycode::SPACE))
 			//{
 			//	std::cout << "FROSTY SPACE YAYA!" << std::endl;
 			//}
 
-			m_Window->OnUpdate();
-			m_Renderer->Render(m_Timer.GetTime());
+			mWindow->OnUpdate();
+			mRenderer->Render(mTimer->GetTime());
 		
 		
-			m_App->Run();
+			mApp->Run();
 
 		}
 	
@@ -46,14 +50,14 @@ namespace Frost {
 
 	bool Application::OnWindowClose(WindowCloseEvent& e)
 	{
-		m_Running = false;
+		mRunning = false;
 		return true;
 	}
 
 	bool Application::OnWindowResize(WindowResizeEvent& e)
 	{
 		std::cout << "RESIZED WINDOW HEE HO!" << std::endl;
-		m_Renderer->OnResize(e.GetWidth(), e.GetHeight());
+		mRenderer->OnResize(e.GetWidth(), e.GetHeight());
 		return true;
 	}
 }

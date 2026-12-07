@@ -11,3 +11,4 @@
 #include "WindowsInput.h"
 #include "Input.h"
 #include "Timer.h"
+#include "Camera.h"

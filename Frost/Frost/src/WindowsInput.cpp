@@ -4,9 +4,12 @@
 
 namespace Frost
 {
-	Input* Input::s_Instance = new WindowsInput();
+	Input* Input::Create()
+	{
+		return new WindowsInput();
+	}
 
-	bool WindowsInput::IsKeyPressedImpl(FrostKeycode keycode)
+	bool WindowsInput::IsKeyPressed(FrostKeycode keycode)
 	{
 		const bool* keyboardState = SDL_GetKeyboardState(NULL);
 		if (keyboardState[SDL_GetScancodeFromKey((int)keycode, NULL)])
@@ -19,7 +22,7 @@ namespace Frost
 		}
 	}
 
-	bool WindowsInput::IsMouseButtonPressedImpl(FrostMouseButton button)
+	bool WindowsInput::IsMouseButtonPressed(FrostMouseButton button)
 	{
 		//float x;
 		//float y;
@@ -27,14 +30,14 @@ namespace Frost
 		return mouseState && SDL_BUTTON_MASK((int)button);
 	}
 
-	float WindowsInput::GetMouseXImpl()
+	float WindowsInput::GetMouseX()
 	{
 		float x;
 		SDL_MouseButtonFlags mouseState = SDL_GetMouseState(&x, NULL);
 		return x;
 	}
 
-	float WindowsInput::GetMouseYImpl()
+	float WindowsInput::GetMouseY()
 	{
 		float y;
 		SDL_MouseButtonFlags mouseState = SDL_GetMouseState(NULL, &y);
