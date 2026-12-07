@@ -9,11 +9,11 @@ namespace Frost {
 		mWindow->SetEventCallback([this](Event& e) {OnEvent(e); });
 		
 		//HWND wind = (HWND)m_Window->GetWindow();
+		mTimer = std::make_unique<Timer>();
 		mRenderer = std::unique_ptr<Renderer>(Renderer::Create(mWindow->GetWindow(), mTimer.get()));
 
-		mInputHandler = std::make_unique<Input>(Input::Create());
+		mInputHandler = std::unique_ptr<Input>(Input::Create());
 
-		mTimer = std::make_unique<Timer>();
 
 	}
 

@@ -16,7 +16,8 @@ namespace Frost
 
 		static Input* Create();
 
-	//protected:
+	protected:
+		inline static bool instantiated = false;
 	//	virtual bool IsKeyPressedImpl(FrostKeycode keycode) = 0;
 	//	virtual bool IsMouseButtonPressedImpl(FrostMouseButton button) = 0;
 	//	virtual float GetMouseXImpl() = 0;

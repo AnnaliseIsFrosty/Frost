@@ -115,21 +115,9 @@ namespace Frost {
 
 	void DX12Renderer::UpdateCamera(double time)
 	{
-		//(mCam) ? mRadius = mCam->GetRadius() : mRadius = 5.f;
-		//// Convert Spherical to Cartesian coordinates.
-		//mEyePos.x = mRadius * sinf(mPhi) * cosf(mTheta);
-		//mEyePos.z = mRadius * sinf(mPhi) * sinf(mTheta);
-		//mEyePos.y = mRadius * cosf(mPhi);
-
-
-		//mEyePos.x = 0.f;
-		//mEyePos.y = 3.5;
-		//mEyePos.z = -3.5 * 2;
-		std::cout << "X : " << mEyePos.x << "; Y : " << mEyePos.y << "; Z : " << mEyePos.z << std::endl;
-
 		// Build the view matrix.
 		XMVECTOR pos = XMVectorSet(mCam->GetPosX(), mCam->GetPosY(), mCam->GetPosZ(), 1.0f);
-		XMVECTOR target = XMVectorZero();
+		XMVECTOR target = XMVectorSet(mCam->GetFocalPointX(), mCam->GetFocalPointY(), mCam->GetFocalPointZ(), 1.0f);
 		XMVECTOR up = XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f);
 
 		XMMATRIX view = XMMatrixLookAtLH(pos, target, up);

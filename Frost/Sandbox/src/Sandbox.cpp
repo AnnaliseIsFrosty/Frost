@@ -8,6 +8,7 @@ public :
 	{
 		mCamera = std::make_unique<Frost::Camera>(0.f, 3.5f, -7.f);
 		mRenderer->SetCamera(mCamera.get());
+
 	}
 	~Sandbox()
 	{
@@ -20,7 +21,11 @@ public :
 		//std::cout << Frost::Input::GetMouseX() << std::endl;
 		//std::cout << timer.GetTime() << std::endl;
 
-		mCamera->SetPos(mCamera->GetPosX(), mCamera->GetPosY() + mTimer->GetDeltaTime(), mCamera->GetPosZ());
+		if (mInputHandler->IsMouseButtonPressed(Frost::FrostMouseButton::BUTTON_LEFT))
+		{
+			mCamera->SetPos(mCamera->GetPosX(), mCamera->GetPosY() + mTimer->GetDeltaTime(), mCamera->GetPosZ());
+			mCamera->SetFocalPoint(mCamera->GetPosX(), mCamera->GetPosY(), mCamera->GetPosZ() + 5.f);
+		}
 	}
 
 private:

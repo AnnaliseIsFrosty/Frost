@@ -6,6 +6,8 @@ namespace Frost
 {
 	Input* Input::Create()
 	{
+		assert(!instantiated); // An insance of Input already exists, please use that!
+		instantiated = true;
 		return new WindowsInput();
 	}
 
