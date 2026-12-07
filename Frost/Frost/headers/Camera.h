@@ -27,10 +27,14 @@ namespace Frost
 		float GetFocalPointX() { return mFocalPoint.x; }; float GetFocalPointY() { return mFocalPoint.y; }; float GetFocalPointZ() { return mFocalPoint.z; };
 		void SetFocalPoint(float x, float y, float z)   { mFocalPoint.x = x; mFocalPoint.y = y; mFocalPoint.z = z; };
 
+		float GetLookingAtX() { return mLookingAt.x; }; float GetLookingAtY() { return mLookingAt.y; }; float GetLookingAtZ() { return mLookingAt.z; };
+		void SetLookingAt(float x, float y, float z) { mLookingAt.x = x; mLookingAt.y = y; mLookingAt.z = z; };
+
 	protected:
 		float mRadius = 5.f;
 		Pos mPos;
 		Pos mFocalPoint;
+		Pos mLookingAt;
 
 
 	private:

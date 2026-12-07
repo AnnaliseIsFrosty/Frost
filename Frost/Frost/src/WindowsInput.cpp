@@ -28,8 +28,9 @@ namespace Frost
 	{
 		//float x;
 		//float y;
+		//std::cout << (int)button << std::endl;
 		SDL_MouseButtonFlags mouseState = SDL_GetMouseState(NULL, NULL);
-		return mouseState && SDL_BUTTON_MASK((int)button);
+		return (int)mouseState == (int)button;
 	}
 
 	float WindowsInput::GetMouseX()

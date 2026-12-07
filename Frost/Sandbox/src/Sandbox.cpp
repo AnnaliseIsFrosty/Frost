@@ -15,6 +15,19 @@ public :
 
 	}
 
+	void CameraMovement()
+	{
+		if (mInputHandler->IsKeyPressed(Frost::FrostKeycode::W))
+		{
+
+		}
+
+
+		mCamera->SetFocalPoint(mCamera->GetPosX() + mCamera->GetLookingAtX(),
+							   mCamera->GetPosY() + mCamera->GetLookingAtY(), 
+							   mCamera->GetPosZ() + mCamera->GetLookingAtZ());
+	}
+
 	virtual void Run() override
 	{
 		//std::cout << "App running" << std::endl;
@@ -23,9 +36,15 @@ public :
 
 		if (mInputHandler->IsMouseButtonPressed(Frost::FrostMouseButton::BUTTON_LEFT))
 		{
-			mCamera->SetPos(mCamera->GetPosX(), mCamera->GetPosY() + mTimer->GetDeltaTime(), mCamera->GetPosZ());
-			mCamera->SetFocalPoint(mCamera->GetPosX(), mCamera->GetPosY(), mCamera->GetPosZ() + 5.f);
+			//mCamera->SetPos(mCamera->GetPosX(), mCamera->GetPosY() + mTimer->GetDeltaTime(), mCamera->GetPosZ());
+			//mCamera->SetFocalPoint(mCamera->GetPosX(), mCamera->GetPosY(), mCamera->GetPosZ() + 5.f);
 		}
+		//if (mInputHandler->IsMouseButtonPressed(Frost::FrostMouseButton::BUTTON_RIGHT))
+		//{
+		//	std::cout << "muose button right" << std::endl;
+		//	//mCamera->SetPos(mCamera->GetPosX(), mCamera->GetPosY() + mTimer->GetDeltaTime(), mCamera->GetPosZ());
+		//	//mCamera->SetFocalPoint(mCamera->GetPosX(), mCamera->GetPosY(), mCamera->GetPosZ() + 5.f);
+		//}
 	}
 
 private:
