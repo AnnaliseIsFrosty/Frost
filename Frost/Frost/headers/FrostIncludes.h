@@ -25,3 +25,6 @@
 #include <cassert>
 #include <Windows.h>
 #include <minwindef.h>
+#include <SimpleMath.h>
+
+using namespace DirectX::SimpleMath;
