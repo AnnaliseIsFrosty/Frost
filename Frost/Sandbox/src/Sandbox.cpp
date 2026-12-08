@@ -19,6 +19,17 @@ public :
 
 	void CameraMovement()
 	{
+		Vector2 mousePosDiff(Vector2(mInputHandler->GetMouseX(), mInputHandler->GetMouseY()) - mLastMousePos);
+		float dx = XMConvertToRadians(0.25f * mousePosDiff.x);
+		float dy = XMConvertToRadians(0.25f * mousePosDiff.y);
+
+		if (mInputHandler->IsMouseButtonPressed(Frost::FrostMouseButton::BUTTON_RIGHT))
+		{
+			std::cout << "Mousebutton pressed" << std::endl;
+			mCamera->Pitch(dy);
+			mCamera->RotateY(dx);
+		}
+
 		Vector3 movementVec = Vector3(0, 0, 0);
 		if (mInputHandler->IsKeyPressed(Frost::FrostKeycode::W))
 		{
@@ -49,6 +60,8 @@ public :
 		movementVec *= mCamera->GetSpeed() * mTimer->GetDeltaTime();
 		mCamera->SetPos(mCamera->GetPos() + movementVec);
 		mCamera->SetFocalPoint(mCamera->GetPos() + mCamera->GetForwardVector());
+
+		mLastMousePos = Vector2(mInputHandler->GetMouseX(), mInputHandler->GetMouseY());
 	}
 
 	virtual void Run() override
@@ -58,6 +71,7 @@ public :
 
 private:
 	std::unique_ptr<Frost::Camera> mCamera;
+	Vector2 mLastMousePos;
 };
 
 

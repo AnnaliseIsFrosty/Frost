@@ -9,7 +9,7 @@ namespace Frost {
 	{
 		BUTTON_LEFT = 1,
 		BUTTON_MIDDLE = 2,
-		BUTTON_RIGHT = 3,
+		BUTTON_RIGHT = 4,
 	};
 
 	enum class FrostKeycode

@@ -309,6 +309,8 @@ namespace Frost {
 		mClientWidth = width;
 		mClientHeight = height;
 
+		if (mCam != nullptr) { mCam->SetAspectRatio(width / height); };
+
 		// Release the previous resources we will be recreating
 		for (int i = 0; i < SwapChainBufferCount; i++)
 		{

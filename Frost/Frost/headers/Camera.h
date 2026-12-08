@@ -16,6 +16,23 @@ namespace Frost
 		};
 		~Camera() = default;
 		
+		// Rotate up and look vector about the right vector
+		void Pitch(float angle) // From Frank Luna book
+		{
+			Matrix rotationMatrix = XMMatrixRotationAxis(mRightVector, angle);
+			mUpVector = XMVector3TransformNormal(mUpVector, rotationMatrix);
+			mForwardVector = XMVector3TransformNormal(mForwardVector, rotationMatrix);
+		}
+
+		// Rotate the basis vectors about the world y-axis
+		void RotateY(float angle) // From Frank Luna book
+		{
+			Matrix rotationMatrix = XMMatrixRotationY(angle);
+			mRightVector = XMVector3TransformNormal(mRightVector, rotationMatrix);
+			mUpVector = XMVector3TransformNormal(mUpVector, rotationMatrix);
+			mForwardVector = XMVector3TransformNormal(mForwardVector, rotationMatrix);
+		}
+
 		float GetSpeed()							{ return mSpeed; };
 		void SetSpeed(float val)					{ mSpeed = val; };
 
