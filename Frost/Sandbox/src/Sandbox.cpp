@@ -22,32 +22,33 @@ public :
 		Vector3 movementVec = Vector3(0, 0, 0);
 		if (mInputHandler->IsKeyPressed(Frost::FrostKeycode::W))
 		{
-			movementVec.z += 1.f;
+			movementVec += mCamera->GetForwardVector();
 		}
 		if (mInputHandler->IsKeyPressed(Frost::FrostKeycode::S))
 		{
-			movementVec.z -= 1.f;
+			movementVec -= mCamera->GetForwardVector();
 		}
 		if (mInputHandler->IsKeyPressed(Frost::FrostKeycode::A))
 		{
-			movementVec.x -= 1.f;
+			movementVec -= mCamera->GetRightVector();
 		}
 		if (mInputHandler->IsKeyPressed(Frost::FrostKeycode::D))
 		{
-			movementVec.x += 1.f;
+			movementVec += mCamera->GetRightVector();
+		}
+		if (mInputHandler->IsKeyPressed(Frost::FrostKeycode::Q))
+		{
+			movementVec -= mCamera->GetUpVector();
+		}
+		if (mInputHandler->IsKeyPressed(Frost::FrostKeycode::E))
+		{
+			movementVec += mCamera->GetUpVector();
 		}
 		
 		DirectX::XMVector3Normalize(movementVec);
 		movementVec *= mCamera->GetSpeed() * mTimer->GetDeltaTime();
 		mCamera->SetPos(mCamera->GetPos() + movementVec);
-		mCamera->SetFocalPoint(mCamera->GetPos() + mCamera->GetLookingAt());
-
-
-		//DirectX::XMStoreFloat3(&movementVec, DirectX::XMVector3Normalize(XMLoadFloat3(&movementVec)));
-		//
-		//movementVec = XMVectorMultiply(XMLoadFloat3(&movementVec), XMLoadFloat(&(float)(mTimer->GetDeltaTime())));
-		//mCamera->SetPos(VEC3ADD(mCamera->GetPos(), (movementVec * mTimer->GetDeltaTime() * mCamera->GetSpeed())));
-		//mCamera->SetFocalPoint(VEC3ADD(mCamera->GetPos(), mCamera->GetLookingAt()));
+		mCamera->SetFocalPoint(mCamera->GetPos() + mCamera->GetForwardVector());
 	}
 
 	virtual void Run() override

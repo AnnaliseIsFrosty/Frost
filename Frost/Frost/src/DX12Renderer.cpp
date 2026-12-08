@@ -113,20 +113,24 @@ namespace Frost {
 		OnResize(mClientWidth, mClientHeight);
 	}
 
-	void DX12Renderer::UpdateCamera(double time)
-	{
-		// Build the view matrix.
-		XMVECTOR pos = XMLoadFloat3(&mCam->GetPos());
-		XMVECTOR target = XMLoadFloat3(&mCam->GetFocalPoint());
-		XMVECTOR up = XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f);
+	//void DX12Renderer::UpdateCamera(double time)
+	//{
+	//	// Build the view matrix.
+	//	//XMVECTOR pos	= XMLoadFloat3(&mCam->GetPos());
+	//	//
+	//	//Vector3 targetPos = mCam->GetPos() + mCam->GetForwardVector();
+	//	//XMVECTOR target = XMLoadFloat3(&targetPos);
+	//	//
+	//	//XMVECTOR up		= XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f);
 
-		XMMATRIX view = XMMatrixLookAtLH(pos, target, up);
-		mView = view;
-	}
+	//	//XMMATRIX view = XMMatrixLookAtLH(pos, target, up);
+	//	mView = mCam->GetViewMatrix();
+	//}
 
 	void DX12Renderer::Update(double time)
 	{
-		UpdateCamera(time);
+		//UpdateCamera(time);
+		mView = mCam->GetViewMatrix();
 
 		// Cycle through the circular frame resource array.
 		mCurrFrameResourceIndex = (mCurrFrameResourceIndex + 1) % gNumFrameResources;

@@ -23,7 +23,7 @@ namespace Frost
 	public:
 		DX12Renderer(void* hwnd, Timer* timer);
 		void Init() override;
-		void UpdateCamera(double time);
+		//void UpdateCamera(double time);
 		void Update(double time);
 		void Render(double time) override;
 		void OnResize(float width, float height) override;
