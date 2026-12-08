@@ -30,7 +30,6 @@ namespace Frost
 		//float y;
 		//std::cout << (int)button << std::endl;
 		SDL_MouseButtonFlags mouseState = SDL_GetMouseState(NULL, NULL);
-		std::cout << (int)mouseState << std::endl;
 		return (int)mouseState == (int)button;
 	}
 

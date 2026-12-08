@@ -43,8 +43,9 @@ OutputType VS(InputType input)
     OutputType output;
     
     // Transform to homogenous clip space
-    output.pos = mul(float4(input.pos, 1.0f), gWorldViewProj);
-
+    output.pos = mul(float4(input.pos, 1.0f), gWorld);
+    output.pos = mul(output.pos, gViewProj);
+    
     // Pass vertex colour to pixel shader
     output.color = input.color;
     

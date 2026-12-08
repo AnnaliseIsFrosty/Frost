@@ -108,10 +108,12 @@ namespace Frost
 		// Primitive topology
 		D3D12_PRIMITIVE_TOPOLOGY PrimitiveType = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
 
-		// DrawIndexedInstance paramters
+		// DrawIndexedInstance parameters
 		UINT IndexCount = 0;
 		UINT StartIndexLocation = 0;
 		int BaseVertexLocation = 0;
+
+		std::string shader = "identity";
 	};
 
 

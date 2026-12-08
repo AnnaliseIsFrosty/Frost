@@ -25,7 +25,6 @@ public :
 
 		if (mInputHandler->IsMouseButtonPressed(Frost::FrostMouseButton::BUTTON_RIGHT))
 		{
-			std::cout << "Mousebutton pressed" << std::endl;
 			mCamera->Pitch(dy);
 			mCamera->RotateY(dx);
 		}

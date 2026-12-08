@@ -44,13 +44,13 @@ OutputType VS(InputType input)
     OutputType output;
     
     // Transform to homogenous clip space
-    //input.pos.y += 0.5 * sin(input.pos.x + time.x * 3.f);
+    input.pos.y += 0.5 * sin(input.pos.x + gTotalTime * 3.f);
     output.pos = mul(float4(input.pos, 1.0f), gWorld);
     output.pos = mul(output.pos, gViewProj);
 
     // Pass vertex colour to pixel shader
     output.color = input.color;
-    output.time = time;
+    output.time = gTotalTime.xxxx;
     output.pulseColor = pulseColor;
     
     return output;

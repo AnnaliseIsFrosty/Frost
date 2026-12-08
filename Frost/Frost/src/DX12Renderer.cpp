@@ -163,7 +163,7 @@ namespace Frost {
 		// A command list can be reset after it has been added to the command queue via ExecuteCommandList.
 		// Reusing the command list reuses memory.
 
-		mCommandList->Reset(cmdListAlloc.Get(), mPSOs["opaque"].Get());
+		mCommandList->Reset(cmdListAlloc.Get(), mPSOs["identity"].Get());
 
 		mCommandList->RSSetViewports(1, &mScreenViewport);
 		mCommandList->RSSetScissorRects(1, &mScissorRect);
@@ -1160,6 +1160,7 @@ namespace Frost {
 			leftCylRitem->IndexCount = leftCylRitem->Geo->DrawArgs["cylinder"].IndexCount;
 			leftCylRitem->StartIndexLocation = leftCylRitem->Geo->DrawArgs["cylinder"].StartIndexLocation;
 			leftCylRitem->BaseVertexLocation = leftCylRitem->Geo->DrawArgs["cylinder"].BaseVertexLocation;
+			leftCylRitem->shader = "experiment";
 
 			rightCylRitem->WorldMatrix = leftCylWorld;
 			rightCylRitem->ObjCBIndex = objCBIndex++;
@@ -1193,7 +1194,11 @@ namespace Frost {
 
 		// All the render items are opaque.
 		for (auto& e : mAllRItems)
+		{
+			std::cout << "RENDERER ------ : " << e->shader << std::endl;
+			mShaderRenderItems[e->shader].push_back(e.get());
 			mOpaqueRItems.push_back(e.get());
+		}
 
 		std::cout << "--- RENDERER ---  : Render Items built" << std::endl;
 	}
@@ -1279,24 +1284,49 @@ namespace Frost {
 
 		auto objectCB = mCurrFrameResource->ObjectCB->Resource();
 
-		// For each render item...
-		for (size_t i = 0; i < ritems.size(); ++i)
+		for (const auto& renderItemPair : mShaderRenderItems)
 		{
-			auto ri = ritems[i];
+			cmdList->SetPipelineState(mPSOs[renderItemPair.first].Get());
+			auto& renderItemVector = renderItemPair.second;
+			for (size_t i = 0; i < renderItemVector.size(); ++i)
+			{
+				std::cout << "Rendering from vector " << renderItemPair.first << " at index " << i << std::endl;
 
-			cmdList->IASetVertexBuffers(0, 1, &ri->Geo->VertexBufferView());
-			cmdList->IASetIndexBuffer(&ri->Geo->IndexBufferView());
-			cmdList->IASetPrimitiveTopology(ri->PrimitiveType);
+				auto ri = renderItemVector[i];
 
-			// Offset to the CBV in the descriptor heap for this object and for this frame resource.
-			UINT cbvIndex = mCurrFrameResourceIndex * (UINT)mOpaqueRItems.size() + ri->ObjCBIndex;
-			auto cbvHandle = CD3DX12_GPU_DESCRIPTOR_HANDLE(mCbvHeap->GetGPUDescriptorHandleForHeapStart());
-			cbvHandle.Offset(cbvIndex, mCbvSrvUavDescriptorSize);
+				cmdList->IASetVertexBuffers(0, 1, &ri->Geo->VertexBufferView());
+				cmdList->IASetIndexBuffer(&ri->Geo->IndexBufferView());
+				cmdList->IASetPrimitiveTopology(ri->PrimitiveType);
 
-			cmdList->SetGraphicsRootDescriptorTable(0, cbvHandle);
+				// Offset to the CBV in the descriptor heap for this object and for this frame resource.
+				UINT cbvIndex = mCurrFrameResourceIndex * (UINT)mOpaqueRItems.size() + ri->ObjCBIndex;
+				auto cbvHandle = CD3DX12_GPU_DESCRIPTOR_HANDLE(mCbvHeap->GetGPUDescriptorHandleForHeapStart());
+				cbvHandle.Offset(cbvIndex, mCbvSrvUavDescriptorSize);
 
-			cmdList->DrawIndexedInstanced(ri->IndexCount, 1, ri->StartIndexLocation, ri->BaseVertexLocation, 0);
+				cmdList->SetGraphicsRootDescriptorTable(0, cbvHandle);
+
+				cmdList->DrawIndexedInstanced(ri->IndexCount, 1, ri->StartIndexLocation, ri->BaseVertexLocation, 0);
+			}
 		}
+
+		// For each render item...
+		//for (size_t i = 0; i < ritems.size(); ++i)
+		//{
+		//	auto ri = ritems[i];
+
+		//	cmdList->IASetVertexBuffers(0, 1, &ri->Geo->VertexBufferView());
+		//	cmdList->IASetIndexBuffer(&ri->Geo->IndexBufferView());
+		//	cmdList->IASetPrimitiveTopology(ri->PrimitiveType);
+
+		//	// Offset to the CBV in the descriptor heap for this object and for this frame resource.
+		//	UINT cbvIndex = mCurrFrameResourceIndex * (UINT)mOpaqueRItems.size() + ri->ObjCBIndex;
+		//	auto cbvHandle = CD3DX12_GPU_DESCRIPTOR_HANDLE(mCbvHeap->GetGPUDescriptorHandleForHeapStart());
+		//	cbvHandle.Offset(cbvIndex, mCbvSrvUavDescriptorSize);
+
+		//	cmdList->SetGraphicsRootDescriptorTable(0, cbvHandle);
+
+		//	cmdList->DrawIndexedInstanced(ri->IndexCount, 1, ri->StartIndexLocation, ri->BaseVertexLocation, 0);
+		//}
 	}
 
 	void DX12Renderer::BuildFrameResources()
@@ -1321,13 +1351,13 @@ namespace Frost {
 		opaquePsoDesc.pRootSignature = mRootSignature.Get();
 		opaquePsoDesc.VS =
 		{
-			reinterpret_cast<BYTE*>(mShaders["experimentVS"]->GetBufferPointer()),
-			mShaders["experimentVS"]->GetBufferSize()
+			reinterpret_cast<BYTE*>(mShaders["identityVS"]->GetBufferPointer()),
+			mShaders["identityVS"]->GetBufferSize()
 		};
 		opaquePsoDesc.PS =
 		{
-			reinterpret_cast<BYTE*>(mShaders["experimentPS"]->GetBufferPointer()),
-			mShaders["experimentPS"]->GetBufferSize()
+			reinterpret_cast<BYTE*>(mShaders["identityPS"]->GetBufferPointer()),
+			mShaders["identityPS"]->GetBufferSize()
 		};
 		opaquePsoDesc.RasterizerState = CD3DX12_RASTERIZER_DESC(D3D12_DEFAULT);
 
@@ -1347,16 +1377,24 @@ namespace Frost {
 		opaquePsoDesc.SampleDesc.Count = m4xMsaaState ? 4 : 1;
 		opaquePsoDesc.SampleDesc.Quality = m4xMsaaState ? (m4xMsaaQuality - 1) : 0;
 		opaquePsoDesc.DSVFormat = mDepthStencilFormat;
-		md3dDevice->CreateGraphicsPipelineState(&opaquePsoDesc, IID_PPV_ARGS(&mPSOs["opaque"]));
+		md3dDevice->CreateGraphicsPipelineState(&opaquePsoDesc, IID_PPV_ARGS(&mPSOs["identity"]));
 
 
 		//
 		// PSO for opaque wireframe objects.
 		//
 
-		D3D12_GRAPHICS_PIPELINE_STATE_DESC opaqueWireframePsoDesc = opaquePsoDesc;
-		opaqueWireframePsoDesc.RasterizerState.FillMode = D3D12_FILL_MODE_WIREFRAME;
-		md3dDevice->CreateGraphicsPipelineState(&opaqueWireframePsoDesc, IID_PPV_ARGS(&mPSOs["opaque_wireframe"]));
+		D3D12_GRAPHICS_PIPELINE_STATE_DESC opaqueExperimentPsoDesc = opaquePsoDesc;
+		opaqueExperimentPsoDesc.VS =
+		{
+			reinterpret_cast<BYTE*>(mShaders["experimentVS"]->GetBufferPointer()),
+			mShaders["experimentVS"]->GetBufferSize()
+		};
+		opaqueExperimentPsoDesc.PS =
+		{
+			reinterpret_cast<BYTE*>(mShaders["experimentPS"]->GetBufferPointer()),
+			mShaders["experimentPS"]->GetBufferSize()
+		};		md3dDevice->CreateGraphicsPipelineState(&opaqueExperimentPsoDesc, IID_PPV_ARGS(&mPSOs["experiment"]));
 	}
 }
 

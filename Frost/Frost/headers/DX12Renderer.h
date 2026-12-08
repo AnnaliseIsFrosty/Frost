@@ -131,9 +131,10 @@ namespace Frost
 		// List of all the render items.
 		std::vector<std::unique_ptr<RenderItem>> mAllRItems;
 
-		// Render items divided by POS
+		// Render items divided by PSO
 		std::vector<RenderItem*> mOpaqueRItems;
 		std::vector<RenderItem*> mTransparentRItems;
+		std::unordered_map<std::string, std::vector<RenderItem*>> mShaderRenderItems;
 
 		PassConstants mMainPassCB;
 		UINT mPassCbvOffset = 0;
