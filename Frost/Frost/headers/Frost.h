@@ -2,6 +2,7 @@
 
 // All of the includes for the client application
 
+#include "FrostCore.h"
 #include "Application.h"
 #include "EntryPoint.h"
 #include "Events/Event.h"

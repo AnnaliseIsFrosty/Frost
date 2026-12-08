@@ -1,12 +1,14 @@
 #include <Frost.h>
 #include <../headers/Input.h>
 
+using namespace DirectX;
+
 class Sandbox : public Frost::Application
 {
 public : 
 	Sandbox()
 	{
-		mCamera = std::make_unique<Frost::Camera>(0.f, 3.5f, -7.f);
+		mCamera = std::make_unique<Frost::Camera>(DirectX::XMFLOAT3(0.f, 3.5f, -7.f));
 		mRenderer->SetCamera(mCamera.get());
 
 	}
@@ -17,34 +19,34 @@ public :
 
 	void CameraMovement()
 	{
+		float3 movementVec;
 		if (mInputHandler->IsKeyPressed(Frost::FrostKeycode::W))
 		{
-
+			VEC3ADD(movementVec, float3(0.f, 0.f, 1.f));
 		}
-
-
-		mCamera->SetFocalPoint(mCamera->GetPosX() + mCamera->GetLookingAtX(),
-							   mCamera->GetPosY() + mCamera->GetLookingAtY(), 
-							   mCamera->GetPosZ() + mCamera->GetLookingAtZ());
+		if (mInputHandler->IsKeyPressed(Frost::FrostKeycode::S))
+		{
+			VEC3ADD(movementVec, float3(0.f, 0.f, -1.f));
+		}
+		if (mInputHandler->IsKeyPressed(Frost::FrostKeycode::A))
+		{
+			VEC3ADD(movementVec, float3(-1.f, 0.f, 0.f));
+		}
+		if (mInputHandler->IsKeyPressed(Frost::FrostKeycode::D))
+		{
+			VEC3ADD(movementVec, float3(1.f, 0.f, 0.f));
+		}
+		
+		DirectX::XMStoreFloat3(&movementVec, DirectX::XMVector3Normalize(XMLoadFloat3(&movementVec)));
+		
+		//movementVec = XMVectorMultiply(XMLoadFloat3(&movementVec), XMLoadFloat(&(float)(mTimer->GetDeltaTime())));
+		mCamera->SetPos(VEC3ADD(mCamera->GetPos(), (movementVec * mTimer->GetDeltaTime() * mCamera->GetSpeed())));
+		mCamera->SetFocalPoint(VEC3ADD(mCamera->GetPos(), mCamera->GetLookingAt()));
 	}
 
 	virtual void Run() override
 	{
-		//std::cout << "App running" << std::endl;
-		//std::cout << Frost::Input::GetMouseX() << std::endl;
-		//std::cout << timer.GetTime() << std::endl;
-
-		if (mInputHandler->IsMouseButtonPressed(Frost::FrostMouseButton::BUTTON_LEFT))
-		{
-			//mCamera->SetPos(mCamera->GetPosX(), mCamera->GetPosY() + mTimer->GetDeltaTime(), mCamera->GetPosZ());
-			//mCamera->SetFocalPoint(mCamera->GetPosX(), mCamera->GetPosY(), mCamera->GetPosZ() + 5.f);
-		}
-		//if (mInputHandler->IsMouseButtonPressed(Frost::FrostMouseButton::BUTTON_RIGHT))
-		//{
-		//	std::cout << "muose button right" << std::endl;
-		//	//mCamera->SetPos(mCamera->GetPosX(), mCamera->GetPosY() + mTimer->GetDeltaTime(), mCamera->GetPosZ());
-		//	//mCamera->SetFocalPoint(mCamera->GetPosX(), mCamera->GetPosY(), mCamera->GetPosZ() + 5.f);
-		//}
+		CameraMovement();
 	}
 
 private:

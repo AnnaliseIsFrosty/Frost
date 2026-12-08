@@ -25,7 +25,7 @@ namespace Frost {
 		while (mRunning)
 		{
 			mTimer->CalculateDeltaTime();
-			//if (Input::IsKeyPressed(FrostKeycode::SPACE))
+			//if (mInputHandler->IsKeyPressed(FrostKeycode::SPACE))
 			//{
 			//	std::cout << "FROSTY SPACE YAYA!" << std::endl;
 			//}

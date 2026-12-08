@@ -3,38 +3,35 @@
 
 namespace Frost
 {
-	struct Pos
-	{
-		float x; float y; float z;
-	};
 
 	class Camera
 	{
 	public:
-		Camera(float xPos, float yPos, float zPos) {
-			SetPos(xPos, yPos, zPos);
-			SetFocalPoint(xPos, yPos, zPos + 1.f);
+		Camera(DirectX::XMFLOAT3 posVal) {
+			SetPos(posVal);
+			SetFocalPoint(DirectX::XMFLOAT3(posVal.x, posVal.y, posVal.z + 1.f));
+			SetLookingAt(DirectX::XMFLOAT3(0.f, 0.f, 1.f));
 		};
 		~Camera() = default;
-		//void Update();
-
-		float GetRadius() { return mRadius; };
-		void SetRadius(float radVal) { mRadius = radVal; };
-
-		float GetPosX() { return mPos.x; }; float GetPosY() { return mPos.y; }; float GetPosZ() { return mPos.z; };
-		void SetPos(float xPos, float yPos, float zPos) { mPos.x = xPos;     mPos.y = yPos;     mPos.z = zPos; };
 		
-		float GetFocalPointX() { return mFocalPoint.x; }; float GetFocalPointY() { return mFocalPoint.y; }; float GetFocalPointZ() { return mFocalPoint.z; };
-		void SetFocalPoint(float x, float y, float z)   { mFocalPoint.x = x; mFocalPoint.y = y; mFocalPoint.z = z; };
 
-		float GetLookingAtX() { return mLookingAt.x; }; float GetLookingAtY() { return mLookingAt.y; }; float GetLookingAtZ() { return mLookingAt.z; };
-		void SetLookingAt(float x, float y, float z) { mLookingAt.x = x; mLookingAt.y = y; mLookingAt.z = z; };
+		DirectX::XMFLOAT3 GetPos() { return mPos; };
+		void SetPos(DirectX::XMFLOAT3 posVal) { mPos = posVal; };
+		
+		DirectX::XMFLOAT3 GetFocalPoint() { return mFocalPoint; }; 
+		void SetFocalPoint(DirectX::XMFLOAT3 fpVal) { mFocalPoint = fpVal; };
+
+		DirectX::XMFLOAT3 GetLookingAt() { return mLookingAt; }; 
+		void SetLookingAt(DirectX::XMFLOAT3 lookAtVal) { mLookingAt = lookAtVal; };
+
+		float GetSpeed() { return mSpeed; };
+		void SetSpeed(float val) { mSpeed = val; };
 
 	protected:
-		float mRadius = 5.f;
-		Pos mPos;
-		Pos mFocalPoint;
-		Pos mLookingAt;
+		float mSpeed = 2.f;
+		DirectX::XMFLOAT3 mPos;
+		DirectX::XMFLOAT3 mFocalPoint;
+		DirectX::XMFLOAT3 mLookingAt;
 
 
 	private:

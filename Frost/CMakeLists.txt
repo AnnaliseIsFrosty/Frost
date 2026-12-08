@@ -41,7 +41,6 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(DirectX-Headers)
 
-
 add_library(Frost SHARED Frost/src/Application.cpp  
 			Frost/src/WindowsWindow.cpp Frost/src/WindowsInput.cpp 
 			Frost/src/DX12Renderer.cpp Frost/src/Timer.cpp 
@@ -49,7 +48,7 @@ add_library(Frost SHARED Frost/src/Application.cpp
 			"Frost/src/DX12GeometryGenerator.cpp" "Frost/src/Camera.cpp")
 
 add_executable(Sandbox Sandbox/src/Sandbox.cpp)
-target_include_directories(Frost PUBLIC Frost/headers Frost/headers/Input.h)
+target_include_directories(Frost PUBLIC Frost/headers)
 
 target_link_libraries(Frost PRIVATE SDL3::SDL3)
 target_link_libraries(Frost PRIVATE DirectX-Headers)

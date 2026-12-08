@@ -116,8 +116,8 @@ namespace Frost {
 	void DX12Renderer::UpdateCamera(double time)
 	{
 		// Build the view matrix.
-		XMVECTOR pos = XMVectorSet(mCam->GetPosX(), mCam->GetPosY(), mCam->GetPosZ(), 1.0f);
-		XMVECTOR target = XMVectorSet(mCam->GetFocalPointX(), mCam->GetFocalPointY(), mCam->GetFocalPointZ(), 1.0f);
+		XMVECTOR pos = XMLoadFloat3(&mCam->GetPos());
+		XMVECTOR target = XMLoadFloat3(&mCam->GetFocalPoint());
 		XMVECTOR up = XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f);
 
 		XMMATRIX view = XMMatrixLookAtLH(pos, target, up);
