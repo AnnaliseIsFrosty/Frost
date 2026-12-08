@@ -8,7 +8,7 @@ class Sandbox : public Frost::Application
 public : 
 	Sandbox()
 	{
-		mCamera = std::make_unique<Frost::Camera>(DirectX::XMFLOAT3(0.f, 3.5f, -7.f));
+		mCamera = std::make_unique<Frost::Camera>(Vector3(0, 0, 0));
 		mRenderer->SetCamera(mCamera.get());
 
 	}
@@ -19,29 +19,35 @@ public :
 
 	void CameraMovement()
 	{
-		float3 movementVec;
+		Vector3 movementVec = Vector3(0, 0, 0);
 		if (mInputHandler->IsKeyPressed(Frost::FrostKeycode::W))
 		{
-			VEC3ADD(movementVec, float3(0.f, 0.f, 1.f));
+			movementVec.z += 1.f;
 		}
 		if (mInputHandler->IsKeyPressed(Frost::FrostKeycode::S))
 		{
-			VEC3ADD(movementVec, float3(0.f, 0.f, -1.f));
+			movementVec.z -= 1.f;
 		}
 		if (mInputHandler->IsKeyPressed(Frost::FrostKeycode::A))
 		{
-			VEC3ADD(movementVec, float3(-1.f, 0.f, 0.f));
+			movementVec.x -= 1.f;
 		}
 		if (mInputHandler->IsKeyPressed(Frost::FrostKeycode::D))
 		{
-			VEC3ADD(movementVec, float3(1.f, 0.f, 0.f));
+			movementVec.x += 1.f;
 		}
 		
-		DirectX::XMStoreFloat3(&movementVec, DirectX::XMVector3Normalize(XMLoadFloat3(&movementVec)));
-		
+		DirectX::XMVector3Normalize(movementVec);
+		movementVec *= mCamera->GetSpeed() * mTimer->GetDeltaTime();
+		mCamera->SetPos(mCamera->GetPos() + movementVec);
+		mCamera->SetFocalPoint(mCamera->GetPos() + mCamera->GetLookingAt());
+
+
+		//DirectX::XMStoreFloat3(&movementVec, DirectX::XMVector3Normalize(XMLoadFloat3(&movementVec)));
+		//
 		//movementVec = XMVectorMultiply(XMLoadFloat3(&movementVec), XMLoadFloat(&(float)(mTimer->GetDeltaTime())));
-		mCamera->SetPos(VEC3ADD(mCamera->GetPos(), (movementVec * mTimer->GetDeltaTime() * mCamera->GetSpeed())));
-		mCamera->SetFocalPoint(VEC3ADD(mCamera->GetPos(), mCamera->GetLookingAt()));
+		//mCamera->SetPos(VEC3ADD(mCamera->GetPos(), (movementVec * mTimer->GetDeltaTime() * mCamera->GetSpeed())));
+		//mCamera->SetFocalPoint(VEC3ADD(mCamera->GetPos(), mCamera->GetLookingAt()));
 	}
 
 	virtual void Run() override

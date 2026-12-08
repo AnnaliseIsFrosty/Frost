@@ -3,6 +3,7 @@
 // All of the includes for the client application
 
 #include "FrostCore.h"
+//#include <SimpleMath.h>
 #include "Application.h"
 #include "EntryPoint.h"
 #include "Events/Event.h"
@@ -13,3 +14,5 @@
 #include "Input.h"
 #include "Timer.h"
 #include "Camera.h"
+
+//using namespace DirectX::SimpleMath;

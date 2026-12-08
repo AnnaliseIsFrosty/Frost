@@ -41,6 +41,16 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(DirectX-Headers)
 
+FetchContent_Declare(
+	DirectXTK12
+	GIT_REPOSITORY https://github.com/microsoft/DirectXTK12.git
+	GIT_TAG may2026
+)
+
+FetchContent_MakeAvailable(DirectXTK12)
+
+
+
 add_library(Frost SHARED Frost/src/Application.cpp  
 			Frost/src/WindowsWindow.cpp Frost/src/WindowsInput.cpp 
 			Frost/src/DX12Renderer.cpp Frost/src/Timer.cpp 
@@ -50,6 +60,7 @@ add_library(Frost SHARED Frost/src/Application.cpp
 add_executable(Sandbox Sandbox/src/Sandbox.cpp)
 target_include_directories(Frost PUBLIC Frost/headers)
 
+target_link_libraries(Frost PUBLIC DirectXTK12)
 target_link_libraries(Frost PRIVATE SDL3::SDL3)
 target_link_libraries(Frost PRIVATE DirectX-Headers)
 target_link_libraries(Frost PRIVATE "d3d12.lib" "dxgi.lib" "d3dcompiler.lib" "dxguid.lib")
@@ -64,6 +75,9 @@ if(WIN32)
 		VERBATIM
 		COMMAND ${CMAKE_COMMAND} -E copy_if_different
 			$<TARGET_FILE:DirectX-Headers> $<TARGET_FILE_DIR:Sandbox>
+		VERBATIM
+		COMMAND ${CMAKE_COMMAND} -E copy_if_different
+			$<TARGET_FILE:DirectXTK12> $<TARGET_FILE_DIR:Sandbox>
 		VERBATIM)
 	add_dependencies(Sandbox StageRuntime)
 endif()
