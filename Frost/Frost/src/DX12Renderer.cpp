@@ -1111,6 +1111,8 @@ namespace Frost {
 	void DX12Renderer::BuildRenderItems()
 	{
 		mAllRItems.clear();
+		mShaderRenderItems.clear();
+		mOpaqueRItems.clear();
 		int iteration = 0;
 		for (const auto& sceneItemEntry : mSceneItems)
 		{

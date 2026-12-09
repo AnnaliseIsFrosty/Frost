@@ -59,6 +59,8 @@ namespace Frost
 	private:
 		virtual void SetSceneItems(std::unordered_map<std::string, std::shared_ptr<BasePrimitive>> sceneItemsVal) override {
 			mSceneItems = sceneItemsVal;
+			FlushCommandQueue();
+
 			mCommandList->Reset(mDirectCmdListAlloc.Get(), nullptr);
 
 			CreateRootSignature();
