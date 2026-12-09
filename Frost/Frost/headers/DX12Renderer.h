@@ -57,6 +57,29 @@ namespace Frost
 
 
 	private:
+		virtual void SetSceneItems(std::unordered_map<std::string, std::shared_ptr<BasePrimitive>> sceneItemsVal) override {
+			mSceneItems = sceneItemsVal;
+			mCommandList->Reset(mDirectCmdListAlloc.Get(), nullptr);
+
+			CreateRootSignature();
+
+			BuildShadersAndInputLayout();
+			BuildRenderItems();
+			BuildFrameResources();
+			BuildDescriptorHeaps();
+			BuildConstantBufferViews();
+			BuildPSOs();
+
+			mCommandList->Close();
+
+			ID3D12CommandList* cmdsLists[] = { mCommandList.Get() };
+			mCommandQueue->ExecuteCommandLists(_countof(cmdsLists), cmdsLists);
+
+			FlushCommandQueue();
+
+			OnResize(mClientWidth, mClientHeight);
+		};
+
 		Timer* appTimer;
 		HWND mhMainWnd = nullptr;										// Main Window handle
 
@@ -118,7 +141,6 @@ namespace Frost
 
 		// Frame resources --------------------
 		
-		void CreateFrameResources();
 		void FrameResourcesUpdate();
 		void UpdateObjectCBs(double time);
 		void UpdateMainPassCBs(double time);

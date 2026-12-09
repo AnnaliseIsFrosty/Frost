@@ -2,6 +2,7 @@
 #include "Timer.h"
 #include "FrostIncludes.h"
 #include "Camera.h"
+#include "BasePrimitive.h"
 
 
 namespace Frost
@@ -18,8 +19,11 @@ namespace Frost
 		virtual void OnResize(float width, float height) = 0;
 		virtual void SetCamera(Camera* cam) { mCam = cam; }
 
+		virtual void SetSceneItems(std::unordered_map<std::string, std::shared_ptr<BasePrimitive>> sceneItemsVal) { mSceneItems = sceneItemsVal; };
+
 	protected:
 		Camera* mCam = nullptr;
+		std::unordered_map<std::string, std::shared_ptr<BasePrimitive>> mSceneItems;
 
 	private:
 

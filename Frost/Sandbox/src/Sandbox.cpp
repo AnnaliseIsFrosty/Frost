@@ -1,5 +1,4 @@
 #include <Frost.h>
-#include <../headers/Input.h>
 
 using namespace DirectX;
 
@@ -11,6 +10,9 @@ public :
 		mCamera = std::make_unique<Frost::Camera>(Vector3(0, 0, 0));
 		mRenderer->SetCamera(mCamera.get());
 
+		mSceneItems["box"] = std::make_shared<Frost::CubePrimitive>(Vector3(0.f, 5.f, 0.f), Vector3(3.f, 2.f, 2.5f));
+
+		mRenderer->SetSceneItems(mSceneItems);
 	}
 	~Sandbox()
 	{

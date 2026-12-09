@@ -14,5 +14,7 @@
 #include "Input.h"
 #include "Timer.h"
 #include "Camera.h"
+#include "BasePrimitive.h"
+#include "CubePrimitive.h"
 
 //using namespace DirectX::SimpleMath;

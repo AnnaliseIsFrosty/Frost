@@ -7,6 +7,7 @@
 #include "Renderer.h"
 #include "Timer.h"
 #include "Camera.h"
+#include "BasePrimitive.h"
 
 namespace Frost {
 	class Application {
@@ -26,6 +27,8 @@ namespace Frost {
 		std::unique_ptr<Window> mWindow;
 		std::unique_ptr<Renderer> mRenderer;
 		std::unique_ptr<Input> mInputHandler;
+
+		std::unordered_map<std::string, std::shared_ptr<BasePrimitive>> mSceneItems;
 
 	private:
 		bool OnWindowClose(WindowCloseEvent& e);

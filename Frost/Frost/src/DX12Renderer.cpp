@@ -875,15 +875,6 @@ namespace Frost {
 
 
 
-
-	void DX12Renderer::CreateFrameResources()
-	{
-		for (int i = 0; i < gNumFrameResources; ++i)
-		{
-			mFrameResources.push_back(std::make_unique<FrameResource>(md3dDevice.Get(), 1, (UINT)mAllRItems.size()));
-		}
-	}
-
 	void DX12Renderer::FrameResourcesUpdate()
 	{
 		// Cycle through the circular frame resource array
@@ -1119,27 +1110,52 @@ namespace Frost {
 
 	void DX12Renderer::BuildRenderItems()
 	{
+		mAllRItems.clear();
+		int iteration = 0;
+		for (const auto& sceneItemEntry : mSceneItems)
+		{
+			auto& sceneItem = sceneItemEntry.second;
+			auto rItem = std::make_unique<RenderItem>(gNumFrameResources);
+			rItem->WorldMatrix = XMMatrixRotationX(sceneItem->GetRotation().x) * XMMatrixRotationY(sceneItem->GetRotation().y) * XMMatrixRotationZ(sceneItem->GetRotation().z) * 
+								 XMMatrixScaling(sceneItem->GetScale().x, sceneItem->GetScale().y, sceneItem->GetScale().z) *
+								 XMMatrixTranslation(sceneItem->GetPos().x, sceneItem->GetPos().y, sceneItem->GetPos().z);
+			rItem->ObjCBIndex = iteration;
+			rItem->Geo = mGeometries["shapeGeo"].get();
+			rItem->PrimitiveType = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
+			rItem->IndexCount = rItem->Geo->DrawArgs[sceneItem->GetPrimitiveType()].IndexCount;
+			rItem->StartIndexLocation = rItem->Geo->DrawArgs[sceneItem->GetPrimitiveType()].StartIndexLocation;
+			rItem->BaseVertexLocation = rItem->Geo->DrawArgs[sceneItem->GetPrimitiveType()].BaseVertexLocation;
+			rItem->shader = sceneItem->GetShader();
+			mAllRItems.push_back(std::move(rItem));
+
+			std::cout << "added custom scene item" << std::endl;
+
+			iteration++;
+		}
+
 		auto boxRitem = std::make_unique<RenderItem>(gNumFrameResources);
 		boxRitem->WorldMatrix = XMMatrixScaling(2.0f, 2.0f, 2.0f) * XMMatrixTranslation(0.0f, 0.5f, 0.0f);
-		boxRitem->ObjCBIndex = 0;
+		boxRitem->ObjCBIndex = 0 + iteration;
 		boxRitem->Geo = mGeometries["shapeGeo"].get();
 		boxRitem->PrimitiveType = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
 		boxRitem->IndexCount = boxRitem->Geo->DrawArgs["cube"].IndexCount;
 		boxRitem->StartIndexLocation = boxRitem->Geo->DrawArgs["cube"].StartIndexLocation;
 		boxRitem->BaseVertexLocation = boxRitem->Geo->DrawArgs["cube"].BaseVertexLocation;
+		boxRitem->shader = "experiment";
 		mAllRItems.push_back(std::move(boxRitem));
 
 		auto gridRitem = std::make_unique<RenderItem>(gNumFrameResources);
 		gridRitem->WorldMatrix = XMMatrixIdentity();
-		gridRitem->ObjCBIndex = 1;
+		gridRitem->ObjCBIndex = 1 + iteration;
 		gridRitem->Geo = mGeometries["shapeGeo"].get();
 		gridRitem->PrimitiveType = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
 		gridRitem->IndexCount = gridRitem->Geo->DrawArgs["grid"].IndexCount;
 		gridRitem->StartIndexLocation = gridRitem->Geo->DrawArgs["grid"].StartIndexLocation;
 		gridRitem->BaseVertexLocation = gridRitem->Geo->DrawArgs["grid"].BaseVertexLocation;
+		gridRitem->shader = "experiment";
 		mAllRItems.push_back(std::move(gridRitem));
 
-		UINT objCBIndex = 2;
+		UINT objCBIndex = 2 + iteration;
 		for (int i = 0; i < 5; ++i)
 		{
 			auto leftCylRitem = std::make_unique<RenderItem>(gNumFrameResources);
@@ -1160,7 +1176,6 @@ namespace Frost {
 			leftCylRitem->IndexCount = leftCylRitem->Geo->DrawArgs["cylinder"].IndexCount;
 			leftCylRitem->StartIndexLocation = leftCylRitem->Geo->DrawArgs["cylinder"].StartIndexLocation;
 			leftCylRitem->BaseVertexLocation = leftCylRitem->Geo->DrawArgs["cylinder"].BaseVertexLocation;
-			leftCylRitem->shader = "experiment";
 
 			rightCylRitem->WorldMatrix = leftCylWorld;
 			rightCylRitem->ObjCBIndex = objCBIndex++;
@@ -1290,22 +1305,23 @@ namespace Frost {
 			auto& renderItemVector = renderItemPair.second;
 			for (size_t i = 0; i < renderItemVector.size(); ++i)
 			{
-				std::cout << "Rendering from vector " << renderItemPair.first << " at index " << i << std::endl;
-
 				auto ri = renderItemVector[i];
 
-				cmdList->IASetVertexBuffers(0, 1, &ri->Geo->VertexBufferView());
-				cmdList->IASetIndexBuffer(&ri->Geo->IndexBufferView());
-				cmdList->IASetPrimitiveTopology(ri->PrimitiveType);
+				if (ri->BaseVertexLocation >= 0)
+				{
+					cmdList->IASetVertexBuffers(0, 1, &ri->Geo->VertexBufferView());
+					cmdList->IASetIndexBuffer(&ri->Geo->IndexBufferView());
+					cmdList->IASetPrimitiveTopology(ri->PrimitiveType);
 
-				// Offset to the CBV in the descriptor heap for this object and for this frame resource.
-				UINT cbvIndex = mCurrFrameResourceIndex * (UINT)mOpaqueRItems.size() + ri->ObjCBIndex;
-				auto cbvHandle = CD3DX12_GPU_DESCRIPTOR_HANDLE(mCbvHeap->GetGPUDescriptorHandleForHeapStart());
-				cbvHandle.Offset(cbvIndex, mCbvSrvUavDescriptorSize);
+					// Offset to the CBV in the descriptor heap for this object and for this frame resource.
+					UINT cbvIndex = mCurrFrameResourceIndex * (UINT)mOpaqueRItems.size() + ri->ObjCBIndex;
+					auto cbvHandle = CD3DX12_GPU_DESCRIPTOR_HANDLE(mCbvHeap->GetGPUDescriptorHandleForHeapStart());
+					cbvHandle.Offset(cbvIndex, mCbvSrvUavDescriptorSize);
 
-				cmdList->SetGraphicsRootDescriptorTable(0, cbvHandle);
+					cmdList->SetGraphicsRootDescriptorTable(0, cbvHandle);
 
-				cmdList->DrawIndexedInstanced(ri->IndexCount, 1, ri->StartIndexLocation, ri->BaseVertexLocation, 0);
+					cmdList->DrawIndexedInstanced(ri->IndexCount, 1, ri->StartIndexLocation, ri->BaseVertexLocation, 0);
+				}
 			}
 		}
 
@@ -1331,6 +1347,7 @@ namespace Frost {
 
 	void DX12Renderer::BuildFrameResources()
 	{
+		mFrameResources.clear();
 		for (int i = 0; i < gNumFrameResources; ++i)
 		{
 			mFrameResources.push_back(std::make_unique<FrameResource>(md3dDevice.Get(),

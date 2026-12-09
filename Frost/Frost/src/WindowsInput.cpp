@@ -16,7 +16,7 @@ namespace Frost
 		const bool* keyboardState = SDL_GetKeyboardState(NULL);
 		if (keyboardState[SDL_GetScancodeFromKey((int)keycode, NULL)])
 		{
-			std::cout << "Key pressed!" << std::endl;
+			//std::cout << "Key pressed!" << std::endl;
 			return true;
 		}
 		else {
